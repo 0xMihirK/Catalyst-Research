@@ -1,0 +1,14 @@
+{
+  "queries": [
+    {"id": 1, "query": "does creatine improve muscle hypertrophy?", "expected_entities": ["creatine", "muscle", "hypertrophy"]},
+    {"id": 2, "query": "microplastics effect on embryonic development", "expected_entities": ["microplastics", "embryonic", "development"]},
+    {"id": 3, "query": "caffeine cognitive performance", "expected_entities": ["caffeine", "cognitive", "performance"]},
+    {"id": 4, "query": "intermittent fasting autophagy longevity", "expected_entities": ["intermittent", "fasting", "autophagy", "longevity"]},
+    {"id": 5, "query": "sleep memory consolidation hippocampus", "expected_entities": ["sleep", "memory", "consolidation", "hippocampus"]},
+    {"id": 6, "query": "LLM theory of mind", "expected_entities": ["LLM", "theory", "mind"]},
+    {"id": 7, "query": "COVID vaccine efficacy", "expected_entities": ["COVID", "vaccine", "efficacy"]},
+    {"id": 8, "query": "coral reef bleaching climate change", "expected_entities": ["coral", "reef", "bleaching", "climate", "change"]},
+    {"id": 9, "query": "AI chatbots help students learn faster", "expected_entities": ["AI", "chatbots", "students", "learning"]},
+    {"id": 10, "query": "how does exercise boost brain power?", "expected_entities": ["exercise", "brain", "cognitive", "function"]}
+  ]
+}
