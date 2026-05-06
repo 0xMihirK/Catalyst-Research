@@ -19,14 +19,12 @@
 
 ## Overview
 
-Catalyst Research is an agentic **Retrieval-Augmented Generation (RAG)** engine that automates the discovery, retrieval, and synthesis of scholarly research. It combines **BM25 sparse search** with **dense semantic search** (3072-dimensional Gemini embeddings), fused via **Reciprocal Rank Fusion (RRF)**, and orchestrated through a 7-node **LangGraph** pipeline.
-
-Every generated claim is verified against source papers using **NLI-based fact-checking** (DeBERTa-v3), ensuring hallucination-free scientific summaries with inline citations.
+Catalyst Research is an agentic **Retrieval-Augmented Generation (RAG)** engine that automates the discovery, retrieval, and synthesis of scholarly research. It combines **BM25 sparse search** with **dense semantic search** (3072-dimensional Gemini embeddings), fused via **Reciprocal Rank Fusion (RRF)**, and orchestrated through a **LangGraph** pipeline — producing citation-grounded, hallucination-free scientific summaries.
 
 ### Key Capabilities
 - 🔍 **Hybrid Search** — BM25 + dense vector fusion with dynamic alpha tuning
 - 📡 **Live Data** — Real-time querying of 450M+ papers via OpenAlex API
-- 🛡️ **Anti-Hallucination** — NLI verification flags unsupported claims
+- 🛡️ **Anti-Hallucination** — Citation-grounded synthesis with source traceability
 - 🕵️ **Bot Bypass** — TLS fingerprint impersonation (Chrome 120) for PDF harvesting
 - ⚖️ **Stance Detection** — Adversarial debate framework for binary research questions
 - 📊 **Interactive UI** — Dark-themed Streamlit frontend with citation-linked evidence
@@ -39,13 +37,13 @@ Every generated claim is verified against source papers using **NLI-based fact-c
   <img src="docs/images/architecture.png" alt="Pipeline Architecture" width="90%"/>
 </p>
 
-The system operates as a **7-node directed graph** managed by LangGraph:
+The system operates as a **directed graph** managed by LangGraph:
 
 ```
 User Query → Entity Extraction → OpenAlex Search → Relevance Guard
     → PDF Download & Chunking → Hybrid BM25+Dense Search (RRF)
     → Reranker → Analyst → Stance Detection (binary queries)
-    → Synthesis → NLI Verification → Editor → Final Report
+    → Synthesis → Final Report
 ```
 
 | Node | Purpose |
@@ -55,8 +53,6 @@ User Query → Entity Extraction → OpenAlex Search → Relevance Guard
 | **Analyst** | Extracts findings, statistics, limitations per paper as structured JSON |
 | **Stance** | Adversarial yes/no debate per paper (binary questions only) |
 | **Synthesis** | Generates markdown report with `[paper_id]` inline citations |
-| **Verification** | NLI entailment check on every cited claim |
-| **Editor** | Rewrites or removes unsupported claims |
 
 ---
 
@@ -124,14 +120,12 @@ Catalyst-Research/
 │   │   ├── graph.py              #   StateGraph definition & compilation
 │   │   ├── state.py              #   TypedDict state schema
 │   │   ├── routing.py            #   Conditional edge functions
-│   │   └── nodes/                #   7 pipeline nodes
+│   │   └── nodes/                #   Pipeline nodes
 │   │       ├── retriever.py      #     Hybrid search + OpenAlex + PDF
 │   │       ├── reranker.py       #     Citation/recency ranking
 │   │       ├── analyst.py        #     Structured analysis
 │   │       ├── stance.py         #     Adversarial stance detection
-│   │       ├── synthesis.py      #     Markdown report generation
-│   │       ├── verification.py   #     NLI fact-checking
-│   │       └── editor.py         #     Claim rewriting
+│   │       └── synthesis.py      #     Markdown report generation
 │   ├── ingestion/                # Data pipeline
 │   │   ├── openalex.py           #   OpenAlex REST client
 │   │   ├── pdf_parser.py         #   PDF download (curl_cffi + PyPDF)
@@ -144,8 +138,7 @@ Catalyst-Research/
 │   │   ├── ensemble.py           #   Custom RRF implementation
 │   │   └── chunking.py           #   Text splitters
 │   └── models/                   # ML models
-│       ├── llm_factory.py        #   LLM factory (Gemini)
-│       └── nli_model.py          #   DeBERTa NLI classifier
+│       └── llm_factory.py        #   LLM factory (Gemini)
 ├── evaluation/                   # Evaluation suite
 │   ├── metrics.py                #   P, R, F1, P@K, PR curve
 │   ├── plot_results.py           #   Publication-quality charts
@@ -162,13 +155,12 @@ Catalyst-Research/
 
 | Category | Detail |
 |----------|--------|
-| **Orchestration** | LangGraph — 7-node StateGraph |
+| **Orchestration** | LangGraph StateGraph |
 | **LLM** | Google Gemini 3.1 Flash Lite |
 | **Embeddings** | Gemini Embedding-001 (3072 dimensions) |
 | **Sparse Search** | BM25 via LangChain Community |
 | **Dense Search** | ChromaDB cosine similarity |
 | **Fusion** | Reciprocal Rank Fusion (RRF, c=60) |
-| **Verification** | DeBERTa-v3 Cross-Encoder (NLI) |
 | **Bot Bypass** | curl_cffi — Chrome 120 TLS impersonation |
 | **Data Source** | OpenAlex (450M+ scholarly works) |
 | **Frontend** | Streamlit (dark theme, interactive citations) |
